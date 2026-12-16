@@ -70,7 +70,7 @@ test('--help, --version', async () => {
   const help = await run(['--help']);
   assert.equal(help.code, 0);
   assert.match(help.stdout, /Exit codes:/);
-  assert.equal((await run(['-v'])).stdout, '1.0.0\n');
+  assert.equal((await run(['-v'])).stdout, '1.0.1\n');
 });
 
 test('usage errors exit with 3', async () => {

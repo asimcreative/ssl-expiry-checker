@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parseTargetsJson, TargetError, DEFAULT_PORT } from './targets.js';
 import { DEFAULT_THRESHOLDS } from './evaluate.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 export const DEFAULT_USER_AGENT = `ssl-expiry-checker/${VERSION} (+https://github.com/asimcreative/ssl-expiry-checker)`;
 
 export const DEFAULTS = Object.freeze({

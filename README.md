@@ -7,7 +7,6 @@ do.**
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Tests: node:test](https://img.shields.io/badge/tests-node%3Atest-brightgreen)
 
 ```text
 $ ssl-expiry-checker --file domains.txt
@@ -95,12 +94,18 @@ cp domains.example.txt domains.txt
 node bin/ssl-expiry-checker.js --file domains.txt
 ```
 
-Once installed as a package (`npm install -g ssl-expiry-checker`), or run
-straight from GitHub, the command is `ssl-expiry-checker`:
+To get an `ssl-expiry-checker` command, install it from GitHub:
 
 ```bash
+npm install -g github:asimcreative/ssl-expiry-checker
+ssl-expiry-checker example.com
+# or run it once without installing
 npx github:asimcreative/ssl-expiry-checker example.com
 ```
+
+It is not on the npm registry yet, so npm installs it straight from GitHub.
+Do not run `npm install -g ssl-expiry-checker`: this project does not own
+that name on the registry, so it could install someone else's package.
 
 ## Usage
 
