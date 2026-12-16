@@ -137,6 +137,8 @@ export function checkCertificate(target, { timeoutMs = 10000, ca } = {}) {
       });
     });
 
-    socket.once('error', (err) => finish({ error: describeError(err), errorCode: err.code ?? 'ERROR' }));
+    // `on`, not `once`: a socket can emit more than one error, and an
+    // unhandled second one would crash the whole run.
+    socket.on('error', (err) => finish({ error: describeError(err), errorCode: err.code ?? 'ERROR' }));
   });
 }
