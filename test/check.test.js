@@ -79,7 +79,7 @@ test('a plain HTTP port is an error, not a crash', async () => {
   const plain = await startPlainServer();
   try {
     const r = await checkCertificate(parseTarget(`127.0.0.1:${plain.port}`), { timeoutMs: 3000 });
-    assert.ok(r.error, 'expected an error');
+    assert.match(r.error, /Not a TLS service|TLS protocol error|Connection reset/);
     assert.equal(r.certificate, undefined);
   } finally {
     await plain.close();
