@@ -1,6 +1,6 @@
 {
   "name": "ssl-expiry-checker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency CLI that checks SSL/TLS certificates for many domains and warns before they expire: days left, issuer, SANs, hostname match, chain errors, with Telegram/Slack/Discord/webhook digests.",
   "type": "module",
   "bin": {
