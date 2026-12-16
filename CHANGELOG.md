@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## 1.0.0 - 2026-12-16
+
+First public release.
+
+### Added
+
+- CLI `ssl-expiry-checker` taking domains as arguments, from text or JSON
+  files (`--file`, repeatable) or from a config file (`--config`).
+- Target formats: `host`, `host:port`, URLs, IPv4, bracketed IPv6, and an
+  optional SNI name (`--servername`, or a second column in text files).
+- TLS check with `node:tls`: days left, validity dates, issuer, subject,
+  SANs, protocol, serial number, SHA-256 fingerprint and chain, read with
+  `getPeerCertificate()`.
+- Host name verification with `tls.checkServerIdentity`, plus chain
+  verification errors (self-signed, missing intermediate, unknown issuer).
+  `--ca` replaces the trusted roots and `--ignore-chain` turns chain
+  escalation off.
+- Warning/critical thresholds (default 21/7 days). Expired and not-yet-valid
+  certificates are critical, and connection failures are errors.
+- Table output sorted worst first, `--only-problems`, `--json` and `--csv`
+  (RFC 4180 with protection against spreadsheet formulas).
+- Exit codes: `0` ok, `1` warning, `2` critical or error, `3` usage error.
+- Concurrency limit and a per-target timeout covering DNS, connect and
+  handshake.
+- Digest notifications to console, Telegram (Bot API `sendMessage`), Slack,
+  Discord and generic JSON webhooks, sent only when something needs
+  attention. `--no-notify` and `--test-notify` are included.
+- `${ENV_VAR}` expansion in the config, and redaction of tokens and webhook
+  URLs from logs.
+- Test suite with `node --test` using local TLS servers, a self-signed
+  fixture certificate and a mocked clock for expiry scenarios.
