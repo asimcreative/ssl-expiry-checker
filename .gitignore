@@ -1,0 +1,16 @@
+# Real configuration holds bot tokens and webhook URLs: only the examples are committed
+ssl-check.json
+domains.txt
+*.local.json
+
+# Reports
+*.csv
+*.log
+
+# Tooling
+node_modules/
+coverage/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
