@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseTarget, parseTargetsText, parseTargetsJson, loadTargetsFile, dedupeTargets } from '../src/targets.js';
 
 const pick = (t) => ({ host: t.host, port: t.port, servername: t.servername, label: t.label });
@@ -86,4 +87,11 @@ test('JSON list and files', async () => {
 test('dedupe keeps the first of identical targets', () => {
   const list = ['a.example', 'A.example:443', 'a.example:8443', 'https://a.example/'].map((s) => parseTarget(s));
   assert.deepEqual(dedupeTargets(list).map((t) => t.label), ['a.example', 'a.example:8443']);
+});
+
+test('the shipped domains.example.txt parses', async () => {
+  const file = fileURLToPath(new URL('../domains.example.txt', import.meta.url));
+  const targets = await loadTargetsFile(file);
+  assert.equal(targets.length, 7);
+  assert.equal(targets.at(-1).label, '203.0.113.10 (sni: client-one.example)');
 });

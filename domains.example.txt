@@ -1,0 +1,18 @@
+# One domain per line. Lines starting with # are comments.
+#
+#   host                     check port 443
+#   host:port                check another port (mail, cPanel, staging)
+#   https://host/any/path    URLs are fine too, the path is ignored
+#   ip-address  sni-name     connect to an IP, send and verify this SNI name
+
+example.com
+www.example.com
+shop.example.com
+
+# Mail and control panel ports
+mail.example.com:993
+mail.example.com:465
+cpanel.example.com:2083
+
+# A client site still pointing at an old server
+203.0.113.10  client-one.example
