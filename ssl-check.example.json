@@ -1,0 +1,25 @@
+{
+  "warnDays": 21,
+  "criticalDays": 7,
+  "timeoutMs": 10000,
+  "concurrency": 10,
+  "timezone": "Asia/Karachi",
+
+  "domains": [
+    "example.com",
+    "www.example.com",
+    "shop.example.com",
+    "mail.example.com:993",
+    "cpanel.example.com:2083",
+    { "host": "203.0.113.10", "servername": "client-one.example", "name": "Client one (old server)" },
+    { "host": "staging.example.com", "port": 8443, "name": "Staging" }
+  ],
+
+  "notifiers": [
+    { "type": "console" },
+    { "type": "telegram", "botToken": "${TELEGRAM_BOT_TOKEN}", "chatId": "${TELEGRAM_CHAT_ID}" },
+    { "type": "slack", "webhookUrl": "${SLACK_WEBHOOK_URL}" },
+    { "type": "discord", "webhookUrl": "${DISCORD_WEBHOOK_URL}", "username": "SSL checker" },
+    { "type": "webhook", "url": "https://hooks.example.com/ssl", "headers": { "X-Api-Key": "${HOOK_API_KEY}" } }
+  ]
+}
