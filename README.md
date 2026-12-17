@@ -1,25 +1,36 @@
-# ssl-expiry-checker
+# ssl-expiry-checker: free SSL certificate expiry checker and monitor for many domains
 
-**Check the SSL/TLS certificates of every domain you manage, and hear about the ones that are about to expire or are already broken, before your clients do.**
+ssl-expiry-checker is a free, open-source command-line SSL/TLS certificate checker for developers, agencies and server admins that checks every domain you manage and warns about certificates that are about to expire, are already expired or are broken, before your clients notice. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
+
+```bash
+npx github:asimcreative/ssl-expiry-checker example.com www.example.com
+```
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![CI](https://github.com/asimcreative/ssl-expiry-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/ssl-expiry-checker/actions/workflows/ci.yml)
 
-```text
-$ ssl-expiry-checker --file domains.txt
-STATUS    DAYS  EXPIRES     TARGET                                  ISSUER         DETAILS
-ERROR        -  -           old-client.example                      -              DNS lookup failed (host not found) (ENOTFOUND)
-CRITICAL     3  2026-12-19  shop.example.com                        Let's Encrypt  Expires in 3 days (2026-12-19)
-CRITICAL   340  2027-11-21  203.0.113.10 (sni: client-one.example)  cPanel, Inc.   Host name mismatch: Host: client-one.example. is not in the cert's altnames: DNS:server1.host.example
-CRITICAL   362  2027-12-13  mail.example.com:993                    mail.example   Untrusted chain: DEPTH_ZERO_SELF_SIGNED_CERT (self-signed certificate (AutoSSL/Let's Encrypt may have failed))
-WARNING     15  2026-12-31  blog.example.com                        Let's Encrypt  Expires in 15 days (2026-12-31)
-OK          74  2027-02-28  www.example.com                         Let's Encrypt
-OK          88  2027-03-14  example.com                             Google Trust Services
+## Sample output
 
-7 checked: 2 ok, 1 warning, 3 critical, 1 error
+A real run against a few public sites, the [badssl.com](https://badssl.com/) test hosts (expired, wrong host name and self-signed certificates) and a host name that does not exist:
+
+```text
+$ ssl-expiry-checker asimsaleem.dev www.asimsaleem.dev example.com github.com expired.badssl.com self-signed.badssl.com wrong.host.badssl.com does-not-exist.asimsaleem.dev
+STATUS     DAYS  EXPIRES     TARGET                         ISSUER             DETAILS
+ERROR         -  -           does-not-exist.asimsaleem.dev  -                  DNS lookup failed (host not found) (ENOTFOUND)
+CRITICAL  -4267  2015-04-12  expired.badssl.com             COMODO CA Limited  Expired 4266 days ago (2015-04-12)
+CRITICAL     74  2027-03-01  wrong.host.badssl.com          Let's Encrypt      Host name mismatch: Host: wrong.host.badssl.com. is not in the cert's altnames: DNS:*.badssl.com, DNS:badssl.com; Untrusted chain: ERR_TLS_CERT_ALTNAME_INVALID
+CRITICAL    728  2028-12-14  self-signed.badssl.com         BadSSL             Untrusted chain: DEPTH_ZERO_SELF_SIGNED_CERT (self-signed certificate (AutoSSL/Let's Encrypt may have failed))
+OK           41  2027-01-27  github.com                     Sectigo Limited
+OK           44  2027-01-30  asimsaleem.dev                 Let's Encrypt
+OK           44  2027-01-30  www.asimsaleem.dev             Let's Encrypt
+OK           67  2027-02-22  example.com                    SSL Corporation
+
+8 checked: 4 ok, 0 warning, 3 critical, 1 error
 ```
+
+The exit code was `2`, because at least one certificate is critical or could not be checked. Days and dates are from the day of the run (17 December 2026).
 
 ## Why
 
@@ -53,6 +64,7 @@ Certificates rarely expire because nobody renewed them on purpose. They expire b
 - [Running it on a schedule](#running-it-on-a-schedule)
 - [Using it as a library](#using-it-as-a-library)
 - [Troubleshooting](#troubleshooting)
+- [FAQ](#faq)
 - [Development](#development)
 - [License](#license)
 
@@ -444,6 +456,32 @@ console.log(formatTable(results));
 **Different results from different places**: CDNs and load balancers can serve different certificates per region or node. Run the check from where it matters, or list each origin IP with `--servername`.
 
 **Telegram `HTTP 400: Bad Request: chat not found`**: the bot is not in that chat, or the chat ID is missing its `-100` prefix. Run `--test-notify` after fixing it.
+
+## FAQ
+
+### Is ssl-expiry-checker free?
+
+Yes. It is open source under the MIT licence and has no paid plan, account or external service; it connects straight to your servers.
+
+### How many days before expiry does it warn?
+
+By default a certificate is a warning at 21 days left and critical at 7 days. Change both with `--warn` and `--critical`, or in the config file.
+
+### Does it only check the expiry date?
+
+No. It also checks that the certificate matches the host name and that the chain is trusted, so a self-signed fallback certificate, a missing intermediate or a certificate for another name is reported even when it has not expired.
+
+### Can it check mail servers, cPanel ports or an IP address?
+
+Yes. Add the port to the target (`mail.example.com:993`, `host:2083`), and use `--servername` to check an IP address as a specific site. Ports that need STARTTLS, such as 587 and 25, are not supported.
+
+### How do I get alerts on Telegram, Slack or Discord?
+
+Add a notifier to the JSON config file and run the checker from cron or Windows Task Scheduler. It sends one digest message, only when a certificate needs attention, and `--test-notify` sends a test message.
+
+### Does it need anything installed besides Node.js?
+
+No. It needs Node.js 20 or newer and has no npm dependencies.
 
 ## Development
 
