@@ -30,7 +30,7 @@ OK           67  2027-02-22  example.com                    SSL Corporation
 8 checked: 4 ok, 0 warning, 3 critical, 1 error
 ```
 
-The exit code was `2`, because at least one certificate is critical or could not be checked. Days and dates are from the day of the run (17 December 2026).
+The exit code was `2`, because at least one certificate is critical or could not be checked. Days and dates are from the day of the run (17 December 2026). The run was made with version 1.0.1; newer versions report a host name mismatch once, so the `; Untrusted chain: ERR_TLS_CERT_ALTNAME_INVALID` part of the `wrong.host.badssl.com` line is no longer printed.
 
 ## Why
 

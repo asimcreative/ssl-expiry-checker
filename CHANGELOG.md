@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- A certificate that does not match the host name was reported twice: as "Host name mismatch: ..." and again as "Untrusted chain: ERR_TLS_CERT_ALTNAME_INVALID", although the chain itself was fine. The mismatch is now reported once. The README notes that its sample run predates this.
+
 ## 1.0.1 - 2026-12-16
 
 ### Security
