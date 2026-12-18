@@ -21,8 +21,9 @@ export function daysUntil(validTo, now) {
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const day = (iso) => iso.slice(0, 10);
 
-// Chain errors that are already reported as expiry problems.
-const DATE_ERRORS = new Set(['CERT_HAS_EXPIRED', 'CERT_NOT_YET_VALID']);
+// Verification errors that are already reported on their own: expiry dates,
+// and a host name mismatch (checked separately with checkServerIdentity).
+const REPORTED_ELSEWHERE = new Set(['CERT_HAS_EXPIRED', 'CERT_NOT_YET_VALID', 'ERR_TLS_CERT_ALTNAME_INVALID']);
 
 const CHAIN_HINTS = {
   DEPTH_ZERO_SELF_SIGNED_CERT: 'self-signed certificate (AutoSSL/Let\'s Encrypt may have failed)',
@@ -78,7 +79,7 @@ export function evaluate(result, { warnDays = DEFAULT_THRESHOLDS.warnDays, criti
     raise('critical', `Host name mismatch: ${result.hostnameError ?? `certificate is not valid for ${result.verifiedName}`}`);
   }
 
-  if (!result.authorized && result.authorizationError && !DATE_ERRORS.has(result.authorizationError) && !ignoreChainErrors) {
+  if (!result.authorized && result.authorizationError && !REPORTED_ELSEWHERE.has(result.authorizationError) && !ignoreChainErrors) {
     const hint = CHAIN_HINTS[result.authorizationError];
     raise('critical', `Untrusted chain: ${result.authorizationError}${hint ? ` (${hint})` : ''}`);
   }

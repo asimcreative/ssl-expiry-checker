@@ -77,6 +77,20 @@ test('hostname mismatch is critical even with plenty of days left', () => {
   assert.match(r.problems[0], /^Host name mismatch: Host: shop\.example\.com/);
 });
 
+test('a host name mismatch is reported once, not again as an untrusted chain', () => {
+  const mismatch = result({
+    validTo: inDays(200),
+    hostnameMatch: false,
+    hostnameError: "Host: shop.example.com. is not in the cert's altnames: DNS:other.example",
+    authorized: false,
+    authorizationError: 'ERR_TLS_CERT_ALTNAME_INVALID',
+  });
+  const r = evaluate(mismatch, { now: NOW });
+  assert.equal(r.status, 'critical');
+  assert.equal(r.problems.length, 1);
+  assert.match(r.problems[0], /^Host name mismatch/);
+});
+
 test('untrusted chain is critical unless ignored; expiry errors are not reported twice', () => {
   const selfSigned = result({ validTo: inDays(200), authorized: false, authorizationError: 'DEPTH_ZERO_SELF_SIGNED_CERT' });
   const r = evaluate(selfSigned, { now: NOW });
