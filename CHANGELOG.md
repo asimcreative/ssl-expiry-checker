@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- A valid certificate served with an expired intermediate certificate was reported as OK, although browsers and other clients can refuse it. It is now critical, and the message names the expired certificate and its date. The same goes for an intermediate that is not valid yet.
 - A certificate that does not match the host name was reported twice: as "Host name mismatch: ..." and again as "Untrusted chain: ERR_TLS_CERT_ALTNAME_INVALID", although the chain itself was fine. The mismatch is now reported once. The README notes that its sample run predates this.
 
 ## 1.0.1 - 2026-12-16
