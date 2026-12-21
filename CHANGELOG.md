@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Internationalised domain names such as `münchen.de` were refused with "invalid host name" unless written as a full URL. They are now converted to their ASCII form (`xn--mnchen-3ya.de`) on the command line, in domain files, in the config and in `--servername`.
 - A valid certificate served with an expired intermediate certificate was reported as OK, although browsers and other clients can refuse it. It is now critical, and the message names the expired certificate and its date. The same goes for an intermediate that is not valid yet.
 - A certificate that does not match the host name was reported twice: as "Host name mismatch: ..." and again as "Untrusted chain: ERR_TLS_CERT_ALTNAME_INVALID", although the chain itself was fine. The mismatch is now reported once. The README notes that its sample run predates this.
 

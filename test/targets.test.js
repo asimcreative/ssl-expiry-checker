@@ -40,6 +40,17 @@ test('object targets', () => {
   assert.equal(t.name, 'Client app');
 });
 
+test('internationalised names are converted to the form used in certificates', () => {
+  const ascii = 'xn--mnchen-3ya.example';
+  assert.equal(parseTarget('münchen.example').host, ascii);
+  assert.equal(parseTarget('MÜNCHEN.example:8443').label, `${ascii}:8443`);
+  assert.equal(parseTarget('https://münchen.example/').host, ascii);
+  assert.equal(parseTarget('203.0.113.10', { servername: 'münchen.example' }).servername, ascii);
+  assert.equal(parseTargetsText('203.0.113.10 münchen.example')[0].servername, ascii);
+  assert.equal(parseTarget({ host: 'پاکستان.example' }).host, 'xn--mgbai9azgqp6j.example');
+  assert.throws(() => parseTarget('mün chen.example'), /invalid host name "mün chen\.example"/);
+});
+
 test('rejects invalid input with clear messages', () => {
   assert.throws(() => parseTarget('example.com:99999'), /invalid port/);
   assert.throws(() => parseTarget('exa mple.com'), /invalid host name/);
