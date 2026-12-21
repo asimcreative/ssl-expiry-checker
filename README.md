@@ -170,7 +170,7 @@ ssl-expiry-checker intranet.corp.example --ca corp-root-ca.pem
 
 ### Text file
 
-One target per line. `#` starts a comment. An optional second column is the SNI name.
+One target per line. `#` starts a comment. An optional second column is the SNI name. Internationalised names (`münchen.de`) work too and are shown in their ASCII form.
 
 ```text
 # client sites

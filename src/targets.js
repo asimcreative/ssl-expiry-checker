@@ -1,12 +1,22 @@
 import { readFile } from 'node:fs/promises';
 import net from 'node:net';
 import path from 'node:path';
+import { domainToASCII } from 'node:url';
 
 export const DEFAULT_PORT = 443;
 
 export class TargetError extends Error {}
 
 const HOSTNAME_RE = /^(?=.{1,253}$)(?:\*\.)?(?!-)[A-Za-z0-9-]{1,63}(?<!-)(?:\.(?!-)[A-Za-z0-9-]{1,63}(?<!-))*\.?$/;
+
+/**
+ * Converts an internationalised name (münchen.example) to the ASCII form used
+ * in DNS, SNI and certificates. Names that cannot be converted are returned
+ * unchanged, so the normal validation reports them as typed.
+ */
+function toAsciiName(name) {
+  return /[^\x00-\x7f]/.test(name) ? domainToASCII(name) || name : name;
+}
 
 function validHost(host) {
   return net.isIP(host) !== 0 || HOSTNAME_RE.test(host);
@@ -77,8 +87,10 @@ export function parseTarget(input, { port = DEFAULT_PORT, servername } = {}) {
 }
 
 function finalize(t) {
+  t.host = toAsciiName(t.host);
   if (!validHost(t.host)) throw new TargetError(`invalid host name "${t.host}"`);
   if (t.servername !== undefined && t.servername !== null) {
+    if (typeof t.servername === 'string') t.servername = toAsciiName(t.servername);
     if (typeof t.servername !== 'string' || !HOSTNAME_RE.test(t.servername) || net.isIP(t.servername)) {
       throw new TargetError(`invalid SNI server name "${t.servername}" (must be a host name, not an IP)`);
     }
