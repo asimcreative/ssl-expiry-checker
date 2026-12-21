@@ -19,18 +19,18 @@ A real run against a few public sites, the [badssl.com](https://badssl.com/) tes
 $ ssl-expiry-checker asimsaleem.dev www.asimsaleem.dev example.com github.com expired.badssl.com self-signed.badssl.com wrong.host.badssl.com does-not-exist.asimsaleem.dev
 STATUS     DAYS  EXPIRES     TARGET                         ISSUER             DETAILS
 ERROR         -  -           does-not-exist.asimsaleem.dev  -                  DNS lookup failed (host not found) (ENOTFOUND)
-CRITICAL  -4267  2015-04-12  expired.badssl.com             COMODO CA Limited  Expired 4266 days ago (2015-04-12)
-CRITICAL     74  2027-03-01  wrong.host.badssl.com          Let's Encrypt      Host name mismatch: Host: wrong.host.badssl.com. is not in the cert's altnames: DNS:*.badssl.com, DNS:badssl.com; Untrusted chain: ERR_TLS_CERT_ALTNAME_INVALID
-CRITICAL    728  2028-12-14  self-signed.badssl.com         BadSSL             Untrusted chain: DEPTH_ZERO_SELF_SIGNED_CERT (self-signed certificate (AutoSSL/Let's Encrypt may have failed))
-OK           41  2027-01-27  github.com                     Sectigo Limited
-OK           44  2027-01-30  asimsaleem.dev                 Let's Encrypt
-OK           44  2027-01-30  www.asimsaleem.dev             Let's Encrypt
-OK           67  2027-02-22  example.com                    SSL Corporation
+CRITICAL  -4271  2015-04-12  expired.badssl.com             COMODO CA Limited  Expired 4270 days ago (2015-04-12)
+CRITICAL     70  2027-03-01  wrong.host.badssl.com          Let's Encrypt      Host name mismatch: Host: wrong.host.badssl.com. is not in the cert's altnames: DNS:*.badssl.com, DNS:badssl.com
+CRITICAL    724  2028-12-14  self-signed.badssl.com         BadSSL             Untrusted chain: DEPTH_ZERO_SELF_SIGNED_CERT (self-signed certificate (AutoSSL/Let's Encrypt may have failed))
+OK           37  2027-01-27  github.com                     Sectigo Limited
+OK           40  2027-01-30  asimsaleem.dev                 Let's Encrypt
+OK           40  2027-01-30  www.asimsaleem.dev             Let's Encrypt
+OK           63  2027-02-22  example.com                    SSL Corporation
 
 8 checked: 4 ok, 0 warning, 3 critical, 1 error
 ```
 
-The exit code was `2`, because at least one certificate is critical or could not be checked. Days and dates are from the day of the run (17 December 2026). The run was made with version 1.0.1; newer versions report a host name mismatch once, so the `; Untrusted chain: ERR_TLS_CERT_ALTNAME_INVALID` part of the `wrong.host.badssl.com` line is no longer printed.
+The exit code was `2`, because at least one certificate is critical or could not be checked. Days and dates are from the day of the run (21 December 2026).
 
 ## Why
 
