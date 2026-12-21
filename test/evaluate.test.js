@@ -102,6 +102,23 @@ test('untrusted chain is critical unless ignored; expiry errors are not reported
   assert.equal(evaluate(expired, { now: NOW }).problems.length, 1);
 });
 
+test('an expired or future intermediate is critical although the certificate itself is fine', () => {
+  const chain = [
+    { subject: 'a.example', validTo: inDays(80) },
+    { subject: 'Old Intermediate', validTo: inDays(-5) },
+    { subject: 'Root', validTo: inDays(3000) },
+  ];
+  const bad = result({ validTo: inDays(80), authorized: false, authorizationError: 'CERT_HAS_EXPIRED', chain });
+  const r = evaluate(bad, { now: NOW });
+  assert.equal(r.status, 'critical');
+  assert.deepEqual(r.problems, ['Untrusted chain: CERT_HAS_EXPIRED (an intermediate or root certificate has expired: "Old Intermediate" on 2026-12-11)']);
+  assert.equal(evaluate(bad, { now: NOW, ignoreChainErrors: true }).status, 'ok');
+
+  const future = evaluate(result({ validTo: inDays(80), authorized: false, authorizationError: 'CERT_NOT_YET_VALID', chain: [] }), { now: NOW });
+  assert.equal(future.status, 'critical');
+  assert.equal(future.problems.length, 1);
+});
+
 test('connection errors become status "error"', () => {
   const r = evaluate({ target: { label: 'x' }, error: 'Connection refused (ECONNREFUSED)', errorCode: 'ECONNREFUSED' });
   assert.equal(r.status, 'error');

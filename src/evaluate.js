@@ -21,9 +21,17 @@ export function daysUntil(validTo, now) {
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const day = (iso) => iso.slice(0, 10);
 
-// Verification errors that are already reported on their own: expiry dates,
-// and a host name mismatch (checked separately with checkServerIdentity).
-const REPORTED_ELSEWHERE = new Set(['CERT_HAS_EXPIRED', 'CERT_NOT_YET_VALID', 'ERR_TLS_CERT_ALTNAME_INVALID']);
+/**
+ * True when a verification error is already reported on its own. The two date
+ * errors can also come from an intermediate or root certificate, so they only
+ * count as reported when the server's own certificate has that problem.
+ */
+function reportedElsewhere(code, { expired, notYetValid, hostnameMatch }) {
+  if (code === 'CERT_HAS_EXPIRED') return expired;
+  if (code === 'CERT_NOT_YET_VALID') return notYetValid;
+  if (code === 'ERR_TLS_CERT_ALTNAME_INVALID') return !hostnameMatch;
+  return false;
+}
 
 const CHAIN_HINTS = {
   DEPTH_ZERO_SELF_SIGNED_CERT: 'self-signed certificate (AutoSSL/Let\'s Encrypt may have failed)',
@@ -31,6 +39,8 @@ const CHAIN_HINTS = {
   UNABLE_TO_VERIFY_LEAF_SIGNATURE: 'incomplete chain (missing intermediate certificate)',
   UNABLE_TO_GET_ISSUER_CERT_LOCALLY: 'incomplete chain or unknown issuer (missing intermediate certificate)',
   UNABLE_TO_GET_ISSUER_CERT: 'issuer certificate not found',
+  CERT_HAS_EXPIRED: 'an intermediate or root certificate has expired',
+  CERT_NOT_YET_VALID: 'an intermediate or root certificate is not valid yet',
   CERT_REVOKED: 'certificate revoked',
   CERT_UNTRUSTED: 'certificate not trusted',
 };
@@ -63,7 +73,10 @@ export function evaluate(result, { warnDays = DEFAULT_THRESHOLDS.warnDays, criti
   const daysLeft = daysUntil(cert.validTo, now);
   const expiresMs = Date.parse(cert.validTo);
 
-  if (expiresMs <= now) {
+  const expired = expiresMs <= now;
+  const notYetValid = Boolean(cert.validFrom) && Date.parse(cert.validFrom) > now;
+
+  if (expired) {
     const ago = Math.max(0, Math.floor((now - expiresMs) / DAY_MS));
     raise('critical', ago === 0 ? `Expired today (${day(cert.validTo)})` : `Expired ${plural(ago, 'day')} ago (${day(cert.validTo)})`);
   } else if (daysLeft <= criticalDays || daysLeft <= warnDays) {
@@ -71,7 +84,7 @@ export function evaluate(result, { warnDays = DEFAULT_THRESHOLDS.warnDays, criti
     raise(daysLeft <= criticalDays ? 'critical' : 'warning', `Expires ${when} (${day(cert.validTo)})`);
   }
 
-  if (cert.validFrom && Date.parse(cert.validFrom) > now) {
+  if (notYetValid) {
     raise('critical', `Not valid until ${day(cert.validFrom)}`);
   }
 
@@ -79,9 +92,15 @@ export function evaluate(result, { warnDays = DEFAULT_THRESHOLDS.warnDays, criti
     raise('critical', `Host name mismatch: ${result.hostnameError ?? `certificate is not valid for ${result.verifiedName}`}`);
   }
 
-  if (!result.authorized && result.authorizationError && !REPORTED_ELSEWHERE.has(result.authorizationError) && !ignoreChainErrors) {
-    const hint = CHAIN_HINTS[result.authorizationError];
-    raise('critical', `Untrusted chain: ${result.authorizationError}${hint ? ` (${hint})` : ''}`);
+  const code = result.authorizationError;
+  if (!result.authorized && code && !ignoreChainErrors && !reportedElsewhere(code, { expired, notYetValid, hostnameMatch: result.hostnameMatch })) {
+    let hint = CHAIN_HINTS[code];
+    if (code === 'CERT_HAS_EXPIRED') {
+      // chain[0] is the server's own certificate.
+      const old = result.chain?.slice(1).find((c) => c.validTo && Date.parse(c.validTo) <= now);
+      if (old) hint += `: "${old.subject}" on ${day(old.validTo)}`;
+    }
+    raise('critical', `Untrusted chain: ${code}${hint ? ` (${hint})` : ''}`);
   }
 
   return { ...result, status, daysLeft, problems };
