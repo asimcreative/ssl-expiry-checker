@@ -3,13 +3,14 @@
 ssl-expiry-checker is a free, open-source command-line SSL/TLS certificate checker for developers, agencies and server admins that checks every domain you manage and warns about certificates that are about to expire, are already expired or are broken, before your clients notice. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
 ```bash
-npx github:asimcreative/ssl-expiry-checker example.com www.example.com
+npx @asimcreative/ssl-expiry-checker example.com www.example.com
 ```
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![CI](https://github.com/asimcreative/ssl-expiry-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/ssl-expiry-checker/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@asimcreative/ssl-expiry-checker.svg)](https://www.npmjs.com/package/@asimcreative/ssl-expiry-checker)
 
 ## Sample output
 
@@ -86,16 +87,16 @@ cp domains.example.txt domains.txt
 node bin/ssl-expiry-checker.js --file domains.txt
 ```
 
-To get an `ssl-expiry-checker` command, install it from GitHub:
+To get an `ssl-expiry-checker` command, install it from npm:
 
 ```bash
-npm install -g github:asimcreative/ssl-expiry-checker
+npm install -g @asimcreative/ssl-expiry-checker
 ssl-expiry-checker example.com
 # or run it once without installing
-npx github:asimcreative/ssl-expiry-checker example.com
+npx @asimcreative/ssl-expiry-checker example.com
 ```
 
-It is not on the npm registry yet, so npm installs it straight from GitHub. Do not run `npm install -g ssl-expiry-checker`: this project does not own that name on the registry, so it could install someone else's package.
+The package name is scoped, `@asimcreative/ssl-expiry-checker`; the command it installs is `ssl-expiry-checker`.
 
 ## Usage
 
@@ -428,7 +429,7 @@ ssl-expiry-checker shop.example.com --warn 21 --critical 7 --only-problems
 ## Using it as a library
 
 ```js
-import { parseTarget, checkAll, formatTable } from 'ssl-expiry-checker';
+import { parseTarget, checkAll, formatTable } from '@asimcreative/ssl-expiry-checker';
 
 const results = await checkAll([parseTarget('example.com'), parseTarget('shop.example.com:8443')], {
   warnDays: 21,
